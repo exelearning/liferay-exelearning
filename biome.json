@@ -19,7 +19,8 @@
             "!modules",
             "!docs/images",
             "!tests/fixtures/**/*.elpx",
-            "!.agents/skills"
+            "!.agents/skills",
+            "!.claude/skills"
         ]
     },
     "formatter": {
