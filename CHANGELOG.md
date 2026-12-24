@@ -12,6 +12,8 @@ eXeLearning editor, as the other eXeLearning plugins do.
 - Limits for the length and the names of the metadata in `content.xml` and for nested folders in a
   package, well above real courses
 - The resource list and the page of a resource still work when its stored package is over a limit
+- File names in error messages, titles in the widget configuration and the version in the page of a
+  resource are escaped
 
 ## [4.0.5] - 2026-10-20
 
