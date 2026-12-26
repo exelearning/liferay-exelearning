@@ -52,7 +52,7 @@ modules/exelearning-web/src/main/resources/content/Language*.properties
 modules/exelearning-web/src/test/java/...                   JUnit 4 + Mockito
 frontend/src/*.ts, frontend/test/*.test.ts                   custom elements + Vitest
 tests/integration/*.spec.ts, tests/e2e/*.spec.ts             Playwright
-tests/fixtures/{valid,adversarial}                           packages
+tests/fixtures/{valid,adversarial,corpus}                    packages (corpus: scripts/update-corpus.sh)
 ```
 
 ## Tests

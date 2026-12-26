@@ -136,6 +136,11 @@ export function inContainer(command: string): string {
     });
 }
 
+/** Files that the path traversal packages of the corpus would write anywhere in the container. */
+export function escapedFiles(): string {
+    return inContainer(`find / -path /proc -prune -o -name '*evil.txt' -print 2>/dev/null || true`).trim();
+}
+
 export function uniqueName(prefix: string) {
     return `${prefix}-${Date.now().toString(36)}.elpx`;
 }

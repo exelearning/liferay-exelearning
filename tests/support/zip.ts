@@ -4,10 +4,6 @@ import { deflateRawSync } from 'node:zlib';
 export interface ZipEntry {
     name: string;
     data: string | Uint8Array;
-    /** Store uncompressed instead of deflating. */
-    store?: boolean;
-    /** Size written to the headers; defaults to the real size (lets tests lie). */
-    declaredSize?: number;
 }
 
 const table = new Uint32Array(256).map((_, n) => {
@@ -33,10 +29,10 @@ export function zip(entries: ZipEntry[]): Buffer {
     for (const entry of entries) {
         const name = Buffer.from(entry.name, 'utf8');
         const raw = typeof entry.data === 'string' ? Buffer.from(entry.data, 'utf8') : Buffer.from(entry.data);
-        const body = entry.store ? raw : deflateRawSync(raw);
-        const method = entry.store ? 0 : 8;
+        const body = deflateRawSync(raw);
+        const method = 8;
         const crc = crc32(raw);
-        const size = entry.declaredSize ?? raw.length;
+        const size = raw.length;
 
         const local = Buffer.alloc(30);
         local.writeUInt32LE(0x04034b50, 0);

@@ -80,7 +80,7 @@ public class TestZips {
 	}
 
 	public static Path fixture(String name) {
-		Path path = Paths.get("../../tests/fixtures/valid", name);
+		Path path = Paths.get("../../tests/fixtures", name);
 
 		if (!Files.exists(path)) {
 			throw new IllegalStateException("Missing fixture " + path);

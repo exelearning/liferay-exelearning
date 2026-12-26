@@ -51,7 +51,7 @@ public class ElpxArchiveTest {
 		);
 
 		ElpxArchive.extract(
-			TestZips.fixture("really-simple.elpx"), target,
+			TestZips.fixture("valid/multipage-interactive.elpx"), target,
 			TestZips.configuration());
 
 		Assert.assertTrue(Files.isRegularFile(target.resolve("index.html")));
@@ -115,7 +115,8 @@ public class ElpxArchiveTest {
 	@Test
 	public void testInspectAcceptsPackageWithoutHtml() throws Exception {
 		ElpxPackage elpxPackage = ElpxArchive.inspect(
-			TestZips.fixture("source-only.elpx"), TestZips.configuration());
+			TestZips.fixture("valid/source-only.elpx"),
+			TestZips.configuration());
 
 		Assert.assertFalse(elpxPackage.isPublishable());
 	}
@@ -146,7 +147,7 @@ public class ElpxArchiveTest {
 	@Test
 	public void testInspectRealFixtures() throws Exception {
 		ElpxPackage elpxPackage = ElpxArchive.inspect(
-			TestZips.fixture("multipage-interactive.elpx"),
+			TestZips.fixture("valid/multipage-interactive.elpx"),
 			TestZips.configuration());
 
 		Assert.assertEquals(
@@ -157,10 +158,10 @@ public class ElpxArchiveTest {
 		Assert.assertTrue(elpxPackage.isPublishable());
 
 		elpxPackage = ElpxArchive.inspect(
-			TestZips.fixture("really-simple.elpx"), TestZips.configuration());
+			TestZips.fixture("corpus/valid/small-export.elpx"),
+			TestZips.configuration());
 
-		Assert.assertEquals(
-			"Really Simple Test Project", elpxPackage.getTitle());
+		Assert.assertEquals("Rain and rainbows", elpxPackage.getTitle());
 		Assert.assertEquals("en", elpxPackage.getLanguage());
 		Assert.assertFalse(
 			elpxPackage.getLicense(

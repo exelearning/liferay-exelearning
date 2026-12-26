@@ -4,7 +4,7 @@ import { adminContext, content, openResource, publishedOnPage, resourceAction, s
 
 test('E2E-10 failed saves and publications keep the published revision working', async ({ page }) => {
     const { admin, groupId } = await adminContext();
-    const { resource, path } = await publishedOnPage(admin, groupId, 'valid/really-simple.elpx', 'e2e-recovery');
+    const { resource, path } = await publishedOnPage(admin, groupId, 'corpus/valid/small-export.elpx', 'e2e-recovery');
 
     await login(page, ADMIN);
     await openResource(page, resource.title);
@@ -52,7 +52,7 @@ test('E2E-10 failed saves and publications keep the published revision working',
     expect(detail).toMatchObject({ version: '1.1', publishedVersion: '1.0' });
     await page.goto(path);
     await expect(page.locator('iframe.exe-viewer-frame')).toHaveAttribute('src', new RegExp(`/${resource.id}-1\\.0-`));
-    await expect(content(page).locator('body')).toContainText('Really Simple Test Project');
+    await expect(content(page).locator('body')).toContainText('Rain and rainbows');
 
     // A server-side failure (package without HTML export) is rejected the same way.
     const response = await admin.put(`/o/exelearning/v1/resources/${resource.id}/package?fileName=x.elpx`, {

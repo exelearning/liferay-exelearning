@@ -31,10 +31,11 @@ test('E2E-03 a published resource renders with navigation, assets and interactiv
     await expect.poll(() => frame.locator('html').evaluate(() => location.pathname)).toMatch(/\/html\/.+\.html$/);
 
     // Interactive activity: the true/false iDevice evaluates the learner's answer.
-    const quiz = await uploadOk(admin, groupId, fixture('valid/true-or-false.elpx'), uniqueName('e2e-quiz'));
+    const quiz = await uploadOk(admin, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('e2e-quiz'));
     await admin.post(`/o/exelearning/v1/resources/${quiz.id}/publish`);
     await page.goto(await pageFor(admin, groupId, 'e2e-quiz', quiz.id));
-    const game = content(page).locator('.exe-trueorfalse-container').first();
+    await content(page).locator('#siteNav').getByRole('link', { name: 'True or false' }).click();
+    const game = content(page).locator('.TOFP-MainContainer').first();
     await expect(game).toBeVisible();
     const answers = game.locator('input[type=radio]');
     await expect(answers.first()).toBeVisible();

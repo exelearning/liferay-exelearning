@@ -4,8 +4,7 @@ import { ADMIN, fixture, login, MANAGER_PATH, publish, resources, SITE_PATH, upl
 
 /**
  * Regenerates docs/images against a freshly seeded stack (`make screenshots`).
- * Adds two more resources so the card view is not empty, and edits one of
- * them; the seeded demo resource is left untouched.
+ * Adds another resource and edits it; the seeded demo resource is left untouched.
  */
 const shot = (page: Page, name: string) => page.screenshot({ path: `docs/images/${name}.png` });
 
@@ -26,8 +25,7 @@ test('documentation screenshots', async ({ page }) => {
         await publish(admin, created.id, created.version);
         return created;
     };
-    await ensure('true-or-false.elpx', 'valid/true-or-false.elpx');
-    const edited = await ensure('really-simple.elpx', 'valid/really-simple.elpx');
+    const edited = await ensure('small-export.elpx', 'corpus/valid/small-export.elpx');
 
     await page.goto(`${SITE_PATH}/exelearning-demo`);
     await expect(content(page).locator('body')).toContainText('Un contenido de ejemplo');
@@ -43,7 +41,7 @@ test('documentation screenshots', async ({ page }) => {
     await expect(page.frameLocator('iframe.exe-preview-frame').locator('body')).not.toBeEmpty();
     await shot(page, '03-resource-details');
 
-    await uploadThroughUI(page, 'zip-slip.elpx', fixture('adversarial/zip-slip.elpx'));
+    await uploadThroughUI(page, 'zip-slip.elpx', fixture('corpus/invalid/zip-slip.elpx'));
     await expect(page.locator('.alert-danger')).toBeVisible();
     await shot(page, '04-upload-rejected');
 

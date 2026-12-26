@@ -16,14 +16,14 @@ function descriptionField(page: Page) {
 
 test('E2E-05/06 an editor changes a resource, saves it and republishes it', async ({ page }) => {
     const { admin, groupId } = await adminContext();
-    const { resource, path } = await publishedOnPage(admin, groupId, 'valid/really-simple.elpx', 'e2e-editing');
+    const { resource, path } = await publishedOnPage(admin, groupId, 'corpus/valid/small-export.elpx', 'e2e-editing');
 
     await login(page, ADMIN);
     const dialog = await openEditor(page, resource.title);
 
     const newDescription = `Edited in Liferay ${Date.now().toString(36)}`;
     const field = descriptionField(page);
-    await expect(field).toHaveValue(/Test content generated with eXeLearning/);
+    await expect(field).toHaveValue(/A short course with two graded activities/);
     await field.fill(newDescription);
     await field.press('Tab');
 

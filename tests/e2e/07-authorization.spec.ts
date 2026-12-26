@@ -12,10 +12,10 @@ test.describe('E2E-07 authorization', () => {
 
     test('viewers cannot manage resources, even with direct requests', async ({ page }) => {
         const { admin, groupId } = await adminContext();
-        const { resource, path } = await publishedOnPage(admin, groupId, 'valid/really-simple.elpx', 'e2e-authz');
+        const { resource, path } = await publishedOnPage(admin, groupId, 'corpus/valid/small-export.elpx', 'e2e-authz');
         await login(page, user('viewer'));
         await page.goto(path);
-        await expect(content(page).locator('body')).toContainText('Really Simple Test Project');
+        await expect(content(page).locator('body')).toContainText('Rain and rainbows');
 
         await page.goto(MANAGER_PATH);
         await expect(page.locator('.management-bar')).toHaveCount(0);
@@ -37,7 +37,7 @@ test.describe('E2E-07 authorization', () => {
 
     test('authors manage only their own resources; editors may edit every resource', async ({ page }) => {
         const { admin, groupId } = await adminContext();
-        const { resource } = await publishedOnPage(admin, groupId, 'valid/really-simple.elpx', 'e2e-authz-roles');
+        const { resource } = await publishedOnPage(admin, groupId, 'corpus/valid/small-export.elpx', 'e2e-authz-roles');
 
         await login(page, user('author'));
         await openManager(page);
