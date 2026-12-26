@@ -2,6 +2,7 @@ import { type APIRequestContext, expect, test } from '@playwright/test';
 import {
     ADMIN,
     api,
+    escapedFiles,
     fixture,
     inContainer,
     publish,
@@ -71,11 +72,11 @@ test.describe('deployment', () => {
 test.describe('import', () => {
     test('a valid package is validated, stored in Documents and Media and published atomically', async () => {
         const resource = await track(
-            await uploadOk(admin, groupId, fixture('valid/really-simple.elpx'), uniqueName('integration')),
+            await uploadOk(admin, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('integration')),
         );
         expect(resource).toMatchObject({
-            title: expect.stringContaining('Really Simple Test Project'),
-            author: 'eXe Team',
+            title: expect.stringContaining('Rain and rainbows'),
+            author: 'elpx-test-corpus',
             language: 'en',
             license: 'creative commons: attribution - share alike 4.0',
             version: '1.0',
@@ -95,7 +96,7 @@ test.describe('import', () => {
         const original = await admin.get(`/o/exelearning/v1/resources/${resource.id}/package?version=1.0`, {
             headers: { Accept: 'application/zip' },
         });
-        expect(Buffer.from(await original.body()).equals(fixture('valid/really-simple.elpx'))).toBe(true);
+        expect(Buffer.from(await original.body()).equals(fixture('corpus/valid/small-export.elpx'))).toBe(true);
         expect(original.headers()['content-disposition']).toContain('attachment;');
     });
 
@@ -112,26 +113,26 @@ test.describe('import', () => {
 
 test.describe('malformed and adversarial packages', () => {
     const cases: [string, string][] = [
-        ['zip-slip.elpx', 'the-package-contains-an-unsafe-path-x'],
-        ['absolute-path.elpx', 'the-package-contains-an-unsafe-path-x'],
-        ['windows-path.elpx', 'the-package-contains-an-unsafe-path-x'],
-        ['server-script.elpx', 'the-package-contains-a-forbidden-file-x'],
-        ['htaccess.elpx', 'the-package-contains-a-forbidden-file-x'],
-        ['duplicate-entries.elpx', 'the-package-contains-duplicate-entries-x'],
-        ['zip-bomb.elpx', 'the-package-compression-ratio-is-suspicious'],
-        ['lying-sizes.elpx', 'the-package-compression-ratio-is-suspicious'],
-        ['no-content-xml.elpx', 'the-file-is-not-an-exelearning-project'],
-        ['legacy-elp.elpx', 'legacy-elp-packages-are-not-supported'],
-        ['not-a-zip.elpx', 'the-file-is-not-a-valid-zip-archive'],
-        ['deep-path.elpx', 'the-package-contains-an-invalid-path-x'],
-        ['many-names.elpx', 'the-package-metadata-could-not-be-read'],
-        ['long-metadata.elpx', 'the-package-metadata-could-not-be-read'],
+        ['corpus/invalid/zip-slip.elpx', 'the-package-contains-an-unsafe-path-x'],
+        ['corpus/invalid/absolute-path.elpx', 'the-package-contains-an-unsafe-path-x'],
+        ['corpus/invalid/windows-path-escape.elpx', 'the-package-contains-an-unsafe-path-x'],
+        ['corpus/hostile/server-script.elpx', 'the-package-contains-a-forbidden-file-x'],
+        ['corpus/hostile/server-config.elpx', 'the-package-contains-a-forbidden-file-x'],
+        ['adversarial/duplicate-entries.elpx', 'the-package-contains-duplicate-entries-x'],
+        ['corpus/hostile/compression-bomb.elpx', 'the-package-compression-ratio-is-suspicious'],
+        ['corpus/hostile/false-size.elpx', 'the-package-compression-ratio-is-suspicious'],
+        ['corpus/invalid/missing-content-xml.elpx', 'the-file-is-not-an-exelearning-project'],
+        ['corpus/edge/legacy-elp.elp', 'legacy-elp-packages-are-not-supported'],
+        ['corpus/invalid/not-a-zip.elpx', 'the-file-is-not-a-valid-zip-archive'],
+        ['corpus/hostile/deep-path.elpx', 'the-package-contains-an-invalid-path-x'],
+        ['adversarial/many-names.elpx', 'the-package-metadata-could-not-be-read'],
+        ['adversarial/long-metadata.elpx', 'the-package-metadata-could-not-be-read'],
     ];
 
     for (const [file, code] of cases) {
         test(`${file} is rejected without leaving anything behind`, async () => {
             const before = (await resources(admin, groupId)).length;
-            const result = await upload(admin, groupId, fixture(`adversarial/${file}`), uniqueName('adversarial'));
+            const result = await upload(admin, groupId, fixture(file), uniqueName('adversarial'));
             expect(result.status).toBe(400);
             expect(result.body.code).toBe(code);
             expect(String(result.body.message).length).toBeGreaterThan(0);
@@ -140,10 +141,7 @@ test.describe('malformed and adversarial packages', () => {
     }
 
     test('nothing escapes the extraction area and no staging data is left', async () => {
-        const escaped = inContainer(
-            'ls /tmp/exelearning-escaped.html /tmp/exelearning-absolute.html /opt/liferay/data/exelearning-windows.html 2>/dev/null || true',
-        );
-        expect(escaped.trim()).toBe('');
+        expect(escapedFiles()).toBe('');
         const staging = inContainer('ls -A /opt/liferay/data/exelearning/publications/.staging 2>/dev/null || true');
         expect(staging.trim()).toBe('');
     });
@@ -159,7 +157,7 @@ test.describe('malformed and adversarial packages', () => {
     });
 
     test('non-elpx file names and missing bodies are rejected', async () => {
-        expect((await upload(admin, groupId, fixture('valid/really-simple.elpx'), 'course.zip')).body.code).toBe(
+        expect((await upload(admin, groupId, fixture('corpus/valid/small-export.elpx'), 'course.zip')).body.code).toBe(
             'only-elpx-files-are-supported',
         );
         expect((await upload(admin, groupId, Buffer.alloc(0), uniqueName('empty'))).status).toBe(400);
@@ -169,7 +167,7 @@ test.describe('malformed and adversarial packages', () => {
 test.describe('publication and protected delivery', () => {
     test('published content is served in a sandbox through signed URLs only', async () => {
         const resource = await track(
-            await uploadOk(admin, groupId, fixture('valid/really-simple.elpx'), uniqueName('delivery')),
+            await uploadOk(admin, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('delivery')),
         );
         const preview = await admin.post(`/o/exelearning/v1/resources/${resource.id}/preview`);
         const { url } = await preview.json();
@@ -183,10 +181,10 @@ test.describe('publication and protected delivery', () => {
         expect(headers['content-security-policy']).not.toContain('allow-same-origin');
         expect(headers['x-content-type-options']).toBe('nosniff');
         expect(headers['content-type']).toBe('text/html;charset=utf-8');
-        expect(await page.text()).toContain('Really Simple Test Project');
+        expect(await page.text()).toContain('Rain and rainbows');
 
         const base = url.replace(/index\.html$/, '');
-        const nested = await anonymous.get(`${base}html/page-1-1.html`);
+        const nested = await anonymous.get(`${base}html/true-or-false.html`);
         expect(nested.status()).toBe(200);
         const css = await anonymous.get(`${base}content/css/base.css`);
         expect(css.headers()['content-type']).toBe('text/css;charset=utf-8');
@@ -208,19 +206,19 @@ test.describe('publication and protected delivery', () => {
 
     test('updates create versions, reject stale editors and keep the published revision until republished', async () => {
         const resource = await track(
-            await uploadOk(admin, groupId, fixture('valid/really-simple.elpx'), uniqueName('versions')),
+            await uploadOk(admin, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('versions')),
         );
         await publish(admin, resource.id, '1.0');
 
         const missing = await admin.put(`/o/exelearning/v1/resources/${resource.id}/package?fileName=x.elpx`, {
-            data: fixture('valid/true-or-false.elpx'),
+            data: fixture('valid/multipage-interactive.elpx'),
             headers: { 'Content-Type': 'application/octet-stream' },
         });
         expect(missing.status()).toBe(428);
 
         const save = (version: string) =>
             admin.put(`/o/exelearning/v1/resources/${resource.id}/package?fileName=x.elpx`, {
-                data: fixture('valid/true-or-false.elpx'),
+                data: fixture('valid/multipage-interactive.elpx'),
                 headers: { 'Content-Type': 'application/octet-stream', 'If-Match': `"${version}"` },
             });
 
@@ -236,7 +234,7 @@ test.describe('publication and protected delivery', () => {
         expect(details.versions.map((v: { version: string }) => v.version)).toEqual(['1.1', '1.0']);
 
         const invalid = await admin.put(`/o/exelearning/v1/resources/${resource.id}/package?fileName=x.elpx`, {
-            data: fixture('adversarial/zip-slip.elpx'),
+            data: fixture('corpus/invalid/zip-slip.elpx'),
             headers: { 'Content-Type': 'application/octet-stream', 'If-Match': '"1.1"' },
         });
         expect(invalid.status()).toBe(400);
@@ -255,11 +253,11 @@ test.describe('authorization', () => {
         const anonymous = await api(null);
 
         const published = await track(
-            await uploadOk(admin, groupId, fixture('valid/really-simple.elpx'), uniqueName('authz')),
+            await uploadOk(admin, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('authz')),
         );
         await publish(admin, published.id, '1.0');
         const draft = await track(
-            await uploadOk(admin, groupId, fixture('valid/really-simple.elpx'), uniqueName('authz-draft')),
+            await uploadOk(admin, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('authz-draft')),
         );
 
         // Anonymous users have no REST access at all.
@@ -271,9 +269,9 @@ test.describe('authorization', () => {
         expect(viewerList.items.map((r: Resource) => r.id)).toContain(published.id);
         expect(viewerList.items.map((r: Resource) => r.id)).not.toContain(draft.id);
         expect((await viewer.get(`/o/exelearning/v1/resources/${draft.id}`)).status()).toBe(404);
-        expect((await upload(viewer, groupId, fixture('valid/really-simple.elpx'), uniqueName('viewer'))).status).toBe(
-            403,
-        );
+        expect(
+            (await upload(viewer, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('viewer'))).status,
+        ).toBe(403);
         expect((await viewer.post(`/o/exelearning/v1/resources/${published.id}/publish`)).status()).toBe(403);
         expect((await viewer.post(`/o/exelearning/v1/resources/${published.id}/preview`)).status()).toBe(403);
         expect((await viewer.delete(`/o/exelearning/v1/resources/${published.id}`)).status()).toBe(403);
@@ -282,7 +280,7 @@ test.describe('authorization', () => {
         );
 
         // Authors can add packages and manage their own, but not other people's.
-        const own = await uploadOk(author, groupId, fixture('valid/really-simple.elpx'), uniqueName('author'));
+        const own = await uploadOk(author, groupId, fixture('corpus/valid/small-export.elpx'), uniqueName('author'));
         created.push(own.id);
         expect(own.permissions).toEqual({ update: true, delete: true });
         expect((await author.post(`/o/exelearning/v1/resources/${own.id}/publish`)).status()).toBe(200);
@@ -309,7 +307,12 @@ test.describe('authorization', () => {
         });
         expect(site.status(), await site.text()).toBe(200);
         const privateSite = String((await site.json()).id);
-        const resource = await uploadOk(admin, privateSite, fixture('valid/really-simple.elpx'), uniqueName('private'));
+        const resource = await uploadOk(
+            admin,
+            privateSite,
+            fixture('corpus/valid/small-export.elpx'),
+            uniqueName('private'),
+        );
         await publish(admin, resource.id, '1.0');
 
         // The folder the integration creates only lets site members view packages.

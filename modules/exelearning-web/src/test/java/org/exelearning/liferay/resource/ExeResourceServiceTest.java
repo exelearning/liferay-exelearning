@@ -418,7 +418,7 @@ public class ExeResourceServiceTest {
 
 		ExeResource exeResource = _exeResourceService.addResource(
 			LiferayMocks.GROUP_ID, "source-only.elpx",
-			_stream(TestZips.fixture("source-only.elpx")));
+			_stream(TestZips.fixture("valid/source-only.elpx")));
 
 		Assert.assertFalse(exeResource.isPublishable());
 
@@ -652,7 +652,7 @@ public class ExeResourceServiceTest {
 		throws Exception {
 
 		FileVersion fileVersion = LiferayMocks.fileVersion(
-			"1.0", TestZips.fixture("source-only.elpx"));
+			"1.0", TestZips.fixture("valid/source-only.elpx"));
 
 		FileEntry fileEntry = LiferayMocks.fileEntry(
 			_FILE_ENTRY_ID, LiferayMocks.expandoBridge(new HashMap<>()),
@@ -910,7 +910,7 @@ public class ExeResourceServiceTest {
 		FileEntry fileEntry = LiferayMocks.fileEntry(
 			_FILE_ENTRY_ID, LiferayMocks.expandoBridge(new HashMap<>()),
 			LiferayMocks.fileVersion(
-				"1.0", TestZips.fixture("source-only.elpx")),
+				"1.0", TestZips.fixture("valid/source-only.elpx")),
 			pending);
 
 		_register(fileEntry);

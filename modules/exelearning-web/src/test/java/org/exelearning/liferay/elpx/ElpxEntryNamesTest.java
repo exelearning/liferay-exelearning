@@ -5,7 +5,15 @@
 
 package org.exelearning.liferay.elpx;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
 import java.util.Collections;
+
+import org.exelearning.liferay.test.TestZips;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -14,6 +22,29 @@ import org.junit.Test;
  * @author eXeLearning contributors
  */
 public class ElpxEntryNamesTest {
+
+	@Test
+	public void testCorpusNames() throws Exception {
+		JSONObject jsonObject = new JSONObject(
+			new String(
+				Files.readAllBytes(TestZips.fixture("corpus/entry-names.json")),
+				StandardCharsets.UTF_8));
+
+		JSONArray jsonArray = jsonObject.getJSONArray("names");
+
+		for (int i = 0; i < jsonArray.length(); i++) {
+			JSONObject nameJSONObject = jsonArray.getJSONObject(i);
+
+			String name = nameJSONObject.getString("name");
+
+			Assert.assertEquals(
+				name + ": " + nameJSONObject.getString("why"),
+				nameJSONObject.optString("refuse", null) != null,
+				_isRefused(name));
+		}
+
+		Assert.assertTrue(jsonArray.length() > 0);
+	}
 
 	@Test
 	public void testForbiddenNames() {
@@ -89,6 +120,17 @@ public class ElpxEntryNamesTest {
 
 	private String _folders(int count) {
 		return String.join("", Collections.nCopies(count, "d/"));
+	}
+
+	private boolean _isRefused(String name) {
+		try {
+			ElpxEntryNames.normalize(name);
+		}
+		catch (ElpxException elpxException) {
+			return true;
+		}
+
+		return ElpxEntryNames.isForbidden(name);
 	}
 
 	private String _repeat(char c, int count) {

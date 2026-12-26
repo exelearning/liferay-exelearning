@@ -17,7 +17,7 @@
 
 ## Test fixtures
 
-Packages in `tests/fixtures/valid/` are used for tests and the development demo only and are not
+Packages in `tests/fixtures/valid/` and `tests/fixtures/corpus/` are used for tests and the development demo only and are not
 part of release packages. See `tests/fixtures/README.md` for their origin and licenses.
 
 ## Build and test tooling

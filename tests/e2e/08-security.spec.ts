@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, fixture, inContainer, login, resources } from '../support/liferay';
+import { ADMIN, escapedFiles, fixture, login, resources } from '../support/liferay';
 import { adminContext, content, openManager, publishedOnPage, uploadThroughUI } from './helpers';
 
 test.describe('E2E-08 security', () => {
@@ -7,18 +7,18 @@ test.describe('E2E-08 security', () => {
         await login(page, ADMIN);
         const { admin, groupId } = await adminContext();
         const before = (await resources(admin, groupId)).length;
-        await uploadThroughUI(page, 'zip-slip.elpx', fixture('adversarial/zip-slip.elpx'));
+        await uploadThroughUI(page, 'zip-slip.elpx', fixture('corpus/invalid/zip-slip.elpx'));
         await expect(page.locator('.alert-danger')).toContainText('unsafe path');
         await expect(page.locator('input[type=file][name$="file"]')).toBeVisible();
         expect((await resources(admin, groupId)).length).toBe(before);
         await admin.dispose();
         await openManager(page);
-        expect(inContainer('ls /tmp/exelearning-escaped.html 2>/dev/null || echo absent').trim()).toBe('absent');
+        expect(escapedFiles()).toBe('');
     });
 
     test('published content runs in an opaque origin without access to the portal', async ({ page }) => {
         const { admin, groupId } = await adminContext();
-        const { path } = await publishedOnPage(admin, groupId, 'valid/really-simple.elpx', 'e2e-isolation');
+        const { path } = await publishedOnPage(admin, groupId, 'corpus/valid/small-export.elpx', 'e2e-isolation');
         await login(page, ADMIN);
         await page.goto(path);
         const iframe = page.locator('iframe.exe-viewer-frame');
@@ -26,7 +26,7 @@ test.describe('E2E-08 security', () => {
             'sandbox',
             'allow-scripts allow-popups allow-forms allow-downloads allow-popups-to-escape-sandbox',
         );
-        await expect(content(page).locator('body')).toContainText('Really Simple Test Project');
+        await expect(content(page).locator('body')).toContainText('Rain and rainbows');
 
         const frame = page.frames().find(f => f.url().includes('/o/exelearning-content/'));
         expect(frame).toBeDefined();

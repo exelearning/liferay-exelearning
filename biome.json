@@ -19,6 +19,7 @@
             "!modules",
             "!docs/images",
             "!tests/fixtures/**/*.elpx",
+            "!tests/fixtures/corpus",
             "!.agents/skills",
             "!.claude/skills"
         ]

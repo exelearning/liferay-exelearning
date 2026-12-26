@@ -43,7 +43,8 @@ Packages are untrusted input. Read the classes on the path you change, in
 
 Unit: `ElpxArchiveTest`, `ElpxEntryNamesTest`, `ElpxMetadataParserTest`,
 `PublicationStoreTest`, `ContentServletTest`, `ExeResourceServiceTest`; build archives in
-memory with `test/TestZips`. Black-box: `tests/fixtures/adversarial/*.elpx` (regenerate with
+memory with `test/TestZips`. Black-box: `tests/fixtures/corpus/` (shared packages, from
+`scripts/update-corpus.sh`) and `tests/fixtures/adversarial/*.elpx` (regenerate with
 `node --experimental-strip-types tests/fixtures/generate-adversarial.ts`) mapped to expected
 codes in `tests/integration/api.spec.ts`; `tests/e2e/08-security.spec.ts` covers traversal and
 the opaque origin. Every new rule gets a unit test and, when it is reachable by upload, an

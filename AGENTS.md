@@ -93,7 +93,7 @@ task paths (`:modules:exelearning-web:test`); root tasks would run the workspace
 - Unit tests use real archives built with `TestZips`/`tests/support/zip.ts`, real Liferay JSON
   objects and stateful mocks; assert behavior, not just calls.
 - Integration and E2E tests run against the Docker stack with the deployed bundles and use the
-  fixtures in `tests/fixtures/{valid,adversarial}`. They must not rely on sleeps.
+  fixtures in `tests/fixtures/{valid,adversarial,corpus}`. They must not rely on sleeps.
 
 ## 6. Security boundaries
 
