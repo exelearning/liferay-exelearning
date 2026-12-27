@@ -2,6 +2,7 @@
 .env
 .gradle/
 build/
+!docker/build/
 dist/
 frontend/dist/
 modules/*/build/

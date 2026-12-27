@@ -51,6 +51,8 @@ export async function openResource(page: Page, title: string) {
     const search = page.locator('.management-bar input[type="search"]').first();
     await search.fill(title);
     await search.press('Enter');
+    // The list before the search can have the link too: clicking there loses against the search, which arrives later.
+    await page.waitForURL(/_keywords=/);
     await page.getByRole('link', { name: title, exact: true }).first().click();
     await expect(page.locator('.sheet-title')).toHaveText(title);
 }
