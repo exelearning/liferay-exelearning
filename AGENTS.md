@@ -148,8 +148,8 @@ project rules; vendored ones are generic.
 Vendored skills are installed with `gh skill install` and keep their `metadata.github-*`
 provenance (`.agents/references/external-skills.md`, licenses in `.agents/licenses/`). Update them
 with `make update-skills`; `update-agent-skills.yml` proposes weekly pull requests and never merges.
-Workflows use action version tags, least-privilege `permissions`, and pass untrusted values through
-`env:`.
+Workflows use action version tags (except `erseco/update-agent-skills`, pinned to a reviewed commit
+SHA), least-privilege `permissions`, and pass untrusted values through `env:`.
 
 ## 10. Definition of done
 
